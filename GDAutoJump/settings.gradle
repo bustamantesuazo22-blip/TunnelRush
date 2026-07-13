@@ -1,0 +1,21 @@
+// ============================================================
+// settings.gradle — Configuración raíz del proyecto
+// Proyecto: GD AutoJump Overlay (herramienta de testing/automatización)
+// ============================================================
+pluginManagement {
+    repositories {
+        google()
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+
+rootProject.name = "GDAutoJump"
+include ':app'

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Overlay semi-transparente y discreto -->
+    <color name="overlay_bg">#66000000</color>
+    <color name="overlay_text">#FFFFFFFF</color>
+    <color name="button_inactive">#59FFFFFF</color>
+    <color name="button_active">#8830C048</color>
+
+    <color name="primary">#FF4CAF50</color>
+    <color name="primary_dark">#FF2E7D32</color>
+</resources>

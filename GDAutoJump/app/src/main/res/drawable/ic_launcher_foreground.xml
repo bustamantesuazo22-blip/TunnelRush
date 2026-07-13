@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Icono simple: cubo estilizado -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M38,38 L70,38 L70,70 L38,70 Z" />
+    <path
+        android:fillColor="#2E7D32"
+        android:pathData="M46,46 L54,46 L54,54 L46,54 Z M58,50 L64,50 L64,56 L58,56 Z M44,58 L64,58 L64,64 L44,64 Z" />
+</vector>
