@@ -8,34 +8,33 @@ import com.testing.gdautojump.detection.ColorDetectionEngine
 import com.testing.gdautojump.detection.ScreenCaptureService
 
 /**
- * Motor central del auto-jump.
+ * Motor central del auto-jump. Lee toda su configuración (vehículo,
+ * intervalo, duración de pulsación) de [AutoJumpConfig] en cada tick,
+ * por lo que los cambios hechos desde la MainActivity o el overlay se
+ * aplican al instante sin reiniciar.
  *
- * Funciona en dos modos que se combinan automáticamente:
+ * Estrategias combinadas automáticamente:
  *
- *  1. MODO DETECCIÓN (preferido): si el servicio de captura de pantalla
- *     está activo, el motor sondea [ColorDetectionEngine] a ~30 Hz y
- *     dispara una pulsación cuando se detecta un obstáculo en la zona
- *     de análisis, respetando el cooldown del vehículo actual.
+ *  1. MODO DETECCIÓN (preferido): si la captura de pantalla está activa,
+ *     sondea [ColorDetectionEngine] a ~30 Hz y pulsa cuando hay obstáculo,
+ *     respetando el cooldown del vehículo.
  *
- *  2. MODO RÍTMICO (fallback): sin captura de pantalla, el motor pulsa
- *     a intervalos regulares definidos por el perfil del vehículo
- *     ([GameMode.baseIntervalMs]), útil para secciones con ritmo constante.
- *
- * Para vehículos holdBased (ship/wave) la pulsación es un hold largo que
- * produce un vuelo oscilante; para el resto es un tap corto.
+ *  2. MODO RÍTMICO (fallback): sin captura, pulsa a intervalos regulares
+ *     según [AutoJumpConfig.intervalMs].
  */
 class AutoJumpEngine {
 
     companion object {
         private const val TAG = "AutoJumpEngine"
         private const val DETECTION_POLL_MS = 33L // ~30 fps de sondeo
+        private const val RHYTHM_POLL_MS = 15L
     }
 
-    @Volatile var mode: GameMode = GameMode.CUBE
-    @Volatile var isRunning = false
+    @Volatile
+    var isRunning = false
         private set
 
-    /** Callback para que la UI del overlay refleje el estado. */
+    /** Callback para que la UI refleje el estado (overlay). */
     var onStateChanged: ((running: Boolean) -> Unit)? = null
 
     private var thread: HandlerThread? = null
@@ -53,26 +52,23 @@ class AutoJumpEngine {
             val detectionActive = ScreenCaptureService.isRunning
 
             val shouldTap = if (detectionActive) {
-                // Salto reactivo: obstáculo detectado + cooldown cumplido
                 ColorDetectionEngine.obstacleAhead &&
-                        now - lastActionAt >= mode.detectionCooldownMs
+                        now - lastActionAt >= AutoJumpConfig.mode.detectionCooldownMs
             } else {
-                // Salto rítmico: intervalo fijo del perfil
-                now - lastActionAt >= mode.baseIntervalMs
+                now - lastActionAt >= AutoJumpConfig.intervalMs
             }
 
             if (shouldTap && !tapInFlight) {
                 tapInFlight = true
                 lastActionAt = now
-                val ok = TapController.tap(mode.tapDurationMs) { tapInFlight = false }
+                val ok = TapController.tap(AutoJumpConfig.tapMs) { tapInFlight = false }
                 if (!ok) {
                     tapInFlight = false
                     Log.w(TAG, "Tap fallido: ¿servicio de accesibilidad activo?")
                 }
             }
 
-            // El sondeo fino solo es necesario en modo detección
-            h.postDelayed(this, if (detectionActive) DETECTION_POLL_MS else 15L)
+            h.postDelayed(this, if (detectionActive) DETECTION_POLL_MS else RHYTHM_POLL_MS)
         }
     }
 
@@ -92,7 +88,7 @@ class AutoJumpEngine {
         isRunning = true
         handler?.post(tick)
         onStateChanged?.invoke(true)
-        Log.i(TAG, "Motor iniciado (modo=${mode.label})")
+        Log.i(TAG, "Motor iniciado (modo=${AutoJumpConfig.mode.label})")
     }
 
     /** Detiene el bucle y libera el hilo. */
@@ -106,12 +102,5 @@ class AutoJumpEngine {
         handler = null
         onStateChanged?.invoke(false)
         Log.i(TAG, "Motor detenido")
-    }
-
-    /** Cambia al siguiente vehículo y devuelve el nuevo modo. */
-    fun cycleMode(): GameMode {
-        mode = mode.next()
-        Log.i(TAG, "Modo cambiado a ${mode.label}")
-        return mode
     }
 }

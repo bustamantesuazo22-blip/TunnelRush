@@ -19,23 +19,19 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.core.app.NotificationCompat
 import com.testing.gdautojump.R
-import com.testing.gdautojump.automation.AutoJumpEngine
-import com.testing.gdautojump.automation.TapController
+import com.testing.gdautojump.automation.AutoJumpAccessibilityService
+import com.testing.gdautojump.automation.AutoJumpConfig
 import com.testing.gdautojump.detection.ScreenCaptureService
 
 /**
- * Servicio en primer plano que muestra el panel flotante de control.
+ * Overlay flotante OPCIONAL de acceso rápido.
  *
- * El panel usa WindowManager con TYPE_APPLICATION_OVERLAY y flags
- * NOT_FOCUSABLE para no robar el foco del juego. Es arrastrable desde
- * su asa superior y colapsable a un botón mínimo para ser discreto.
- *
- * Controles:
- *  - AUTO : activa/desactiva el motor de auto-jump
- *  - Vehículo : cicla entre cube/ship/ball/ufo/wave/robot/spider
- *  - DET : muestra el estado de la detección por color (captura activa)
- *  - "–" : colapsa el panel a un punto discreto
- *  - "✕" : cierra el overlay por completo
+ * El panel de control principal vive en la MainActivity (más discreto);
+ * este overlay solo replica los controles esenciales para no salir del
+ * juego: AUTO on/off, ciclo de vehículo y estado de la detección.
+ * Todo el estado vive en [AutoJumpConfig]; el motor corre dentro del
+ * servicio de accesibilidad, así que este overlay puede cerrarse sin
+ * detener el auto-jump.
  */
 class FloatingOverlayService : Service() {
 
@@ -48,8 +44,7 @@ class FloatingOverlayService : Service() {
             private set
 
         fun start(context: Context) {
-            val intent = Intent(context, FloatingOverlayService::class.java)
-            context.startForegroundService(intent)
+            context.startForegroundService(Intent(context, FloatingOverlayService::class.java))
         }
 
         fun stop(context: Context) {
@@ -60,26 +55,30 @@ class FloatingOverlayService : Service() {
     private lateinit var windowManager: WindowManager
     private var panelView: View? = null
     private var collapsedView: View? = null
-    private val engine = AutoJumpEngine()
 
-    // Vistas del panel
     private var btnAuto: TextView? = null
     private var btnMode: TextView? = null
     private var txtDetection: TextView? = null
+
+    /** Refresca la UI del panel cuando la config cambia desde cualquier sitio. */
+    private val configListener: () -> Unit = {
+        panelView?.post { refreshPanel() }
+    }
 
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onCreate() {
         super.onCreate()
         windowManager = getSystemService(Context.WINDOW_SERVICE) as WindowManager
-        TapController.init(this)
+        AutoJumpConfig.init(this)
+        AutoJumpConfig.addListener(configListener)
         startForegroundWithType()
         addPanel()
         isRunning = true
     }
 
     override fun onDestroy() {
-        engine.stop()
+        AutoJumpConfig.removeListener(configListener)
         removeViews()
         isRunning = false
         super.onDestroy()
@@ -112,42 +111,29 @@ class FloatingOverlayService : Service() {
         txtDetection = view.findViewById(R.id.txt_detection)
 
         // --- AUTO ON/OFF ---
-        engine.onStateChanged = { running ->
-            btnAuto?.post { updateAutoButton(running) }
-        }
         btnAuto?.setOnClickListener {
-            if (engine.isRunning) {
-                engine.stop()
+            if (!AutoJumpConfig.enabled && !AutoJumpAccessibilityService.isEnabled) {
+                Toast.makeText(
+                    this, getString(R.string.toast_accessibility_needed), Toast.LENGTH_LONG
+                ).show()
             } else {
-                if (!TapController.isReady) {
-                    Toast.makeText(
-                        this,
-                        getString(R.string.toast_accessibility_needed),
-                        Toast.LENGTH_LONG
-                    ).show()
-                } else {
-                    engine.start()
-                }
+                AutoJumpConfig.setEnabled(!AutoJumpConfig.enabled)
             }
         }
 
         // --- Ciclo de vehículo ---
-        btnMode?.text = engine.mode.label
         btnMode?.setOnClickListener {
-            btnMode?.text = engine.cycleMode().label
+            AutoJumpConfig.setMode(AutoJumpConfig.mode.next())
         }
 
-        // --- Estado de la detección ---
-        updateDetectionLabel()
+        // --- Estado / apagado de la detección por color ---
         txtDetection?.setOnClickListener {
             if (ScreenCaptureService.isRunning) {
                 ScreenCaptureService.stop(this)
-                txtDetection?.postDelayed({ updateDetectionLabel() }, 300)
+                txtDetection?.postDelayed({ refreshPanel() }, 300)
             } else {
                 Toast.makeText(
-                    this,
-                    getString(R.string.toast_enable_capture_from_app),
-                    Toast.LENGTH_LONG
+                    this, getString(R.string.toast_enable_capture_from_app), Toast.LENGTH_LONG
                 ).show()
             }
         }
@@ -161,9 +147,10 @@ class FloatingOverlayService : Service() {
 
         windowManager.addView(view, params)
         panelView = view
+        refreshPanel()
     }
 
-    /** Versión colapsada: un pequeño punto translúcido, arrastrable. */
+    /** Versión colapsada: un punto discreto y translúcido, arrastrable. */
     @SuppressLint("InflateParams")
     private fun collapse() {
         panelView?.let { windowManager.removeView(it) }
@@ -217,7 +204,7 @@ class FloatingOverlayService : Service() {
                     true
                 }
                 MotionEvent.ACTION_UP -> {
-                    // Si apenas se movió, tratarlo como click (para el punto colapsado)
+                    // Si apenas se movió, tratarlo como click (punto colapsado)
                     if (!moved) v.performClick()
                     true
                 }
@@ -228,18 +215,18 @@ class FloatingOverlayService : Service() {
 
     // ---------------- Actualización de la UI ----------------
 
-    private fun updateAutoButton(running: Boolean) {
+    private fun refreshPanel() {
+        val running = AutoJumpConfig.enabled
         btnAuto?.text = getString(if (running) R.string.auto_on else R.string.auto_off)
         btnAuto?.setBackgroundResource(
             if (running) R.drawable.bg_button_active else R.drawable.bg_button_inactive
         )
-    }
+        btnMode?.text = AutoJumpConfig.mode.label
 
-    private fun updateDetectionLabel() {
-        val active = ScreenCaptureService.isRunning
-        txtDetection?.text = getString(if (active) R.string.det_on else R.string.det_off)
+        val det = ScreenCaptureService.isRunning
+        txtDetection?.text = getString(if (det) R.string.det_on else R.string.det_off)
         txtDetection?.setBackgroundResource(
-            if (active) R.drawable.bg_button_active else R.drawable.bg_button_inactive
+            if (det) R.drawable.bg_button_active else R.drawable.bg_button_inactive
         )
     }
 

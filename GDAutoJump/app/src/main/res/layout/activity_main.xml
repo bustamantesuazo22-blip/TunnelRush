@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Pantalla principal: asistente de permisos y arranque del overlay -->
+<!-- Pantalla principal: panel de control integrado (discreto) + permisos -->
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -25,19 +25,88 @@
             android:text="@string/main_subtitle"
             android:textSize="14sp" />
 
-        <!-- Estado de permisos -->
+        <!-- ================= PANEL DE CONTROL ================= -->
         <TextView
-            android:id="@+id/status_overlay"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="20dp"
-            android:textSize="15sp" />
+            android:text="@string/section_control"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+
+        <!-- Interruptor principal -->
+        <androidx.appcompat.widget.SwitchCompat
+            android:id="@+id/sw_auto"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:text="@string/switch_auto"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+
+        <!-- Vehículo -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:text="@string/label_vehicle"
+            android:textSize="14sp" />
+
+        <Spinner
+            android:id="@+id/spinner_mode"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp" />
+
+        <!-- Timing: intervalo entre saltos -->
+        <TextView
+            android:id="@+id/txt_interval"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:textSize="14sp" />
+
+        <SeekBar
+            android:id="@+id/seek_interval"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp" />
+
+        <!-- Timing: duración de la pulsación -->
+        <TextView
+            android:id="@+id/txt_tap"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:textSize="14sp" />
+
+        <SeekBar
+            android:id="@+id/seek_tap"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:text="@string/timing_hint"
+            android:textSize="12sp" />
+
+        <!-- ================= PERMISOS Y EXTRAS ================= -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="22dp"
+            android:text="@string/section_setup"
+            android:textSize="16sp"
+            android:textStyle="bold" />
 
         <TextView
             android:id="@+id/status_accessibility"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
+            android:layout_marginTop="8dp"
             android:textSize="15sp" />
 
         <TextView
@@ -47,23 +116,13 @@
             android:layout_marginTop="4dp"
             android:textSize="15sp" />
 
-        <!-- Paso 1 -->
-        <Button
-            android:id="@+id/btn_overlay_permission"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
-            android:text="@string/btn_overlay_permission" />
-
-        <!-- Paso 2 -->
         <Button
             android:id="@+id/btn_accessibility"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
+            android:layout_marginTop="12dp"
             android:text="@string/btn_accessibility" />
 
-        <!-- Paso 3 (opcional) -->
         <Button
             android:id="@+id/btn_capture"
             android:layout_width="match_parent"
@@ -71,20 +130,12 @@
             android:layout_marginTop="8dp"
             android:text="@string/btn_capture" />
 
-        <!-- Paso 4 -->
         <Button
-            android:id="@+id/btn_start_overlay"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
-            android:text="@string/btn_start_overlay" />
-
-        <Button
-            android:id="@+id/btn_stop_overlay"
+            android:id="@+id/btn_show_overlay"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:text="@string/btn_stop_overlay" />
+            android:text="@string/btn_show_overlay" />
 
         <TextView
             android:layout_width="match_parent"

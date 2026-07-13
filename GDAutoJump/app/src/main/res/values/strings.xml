@@ -1,21 +1,29 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">GD AutoJump</string>
-    <string name="main_subtitle">Overlay de automatización para testing de niveles (uso técnico/educativo)</string>
+    <string name="main_subtitle">Automatización para testing de niveles (uso técnico/educativo)</string>
+
+    <!-- Secciones -->
+    <string name="section_control">Panel de control</string>
+    <string name="section_setup">Configuración y permisos</string>
+
+    <!-- Panel de control -->
+    <string name="switch_auto">Auto Jump</string>
+    <string name="label_vehicle">Vehículo</string>
+    <string name="interval_fmt">Intervalo entre saltos: %d ms</string>
+    <string name="tap_fmt">Duración de pulsación: %d ms</string>
+    <string name="timing_hint">Consejo: pulsaciones largas actúan como "mantener" (ship/wave). Al cambiar de vehículo los timings vuelven a su valor por defecto.</string>
 
     <!-- Estados -->
     <string name="status_ok">✅</string>
     <string name="status_pending">❌</string>
-    <string name="status_overlay_fmt">Permiso de superposición: %s</string>
     <string name="status_accessibility_fmt">Servicio de accesibilidad: %s</string>
-    <string name="status_capture_fmt">Captura de pantalla (detección): %s</string>
+    <string name="status_capture_fmt">Detección por color: %s</string>
 
     <!-- Botones pantalla principal -->
-    <string name="btn_overlay_permission">1 · Conceder permiso de superposición</string>
-    <string name="btn_accessibility">2 · Activar servicio de accesibilidad</string>
-    <string name="btn_capture">3 · Activar/Desactivar detección por color (opcional)</string>
-    <string name="btn_start_overlay">▶ Iniciar overlay flotante</string>
-    <string name="btn_stop_overlay">■ Detener todo</string>
+    <string name="btn_accessibility">Activar servicio de accesibilidad</string>
+    <string name="btn_capture">Activar/Desactivar detección por color (opcional)</string>
+    <string name="btn_show_overlay">Mostrar/Ocultar mini-overlay en juego (opcional)</string>
 
     <!-- Overlay -->
     <string name="drag_handle">≡</string>
@@ -29,14 +37,12 @@
     <string name="mode_cube">Cube</string>
 
     <!-- Toasts -->
-    <string name="toast_already_granted">Permiso ya concedido</string>
-    <string name="toast_need_overlay">Falta el permiso de superposición (paso 1)</string>
-    <string name="toast_need_accessibility">Activa el servicio de accesibilidad (paso 2)</string>
+    <string name="toast_need_accessibility">Activa primero el servicio de accesibilidad</string>
     <string name="toast_overlay_started">Overlay iniciado: abre el juego</string>
     <string name="toast_capture_started">Detección por color activada</string>
     <string name="toast_capture_denied">Captura de pantalla denegada</string>
     <string name="toast_accessibility_needed">Servicio de accesibilidad no activo: actívalo en Ajustes</string>
-    <string name="toast_enable_capture_from_app">Activa la detección desde la app principal (paso 3)</string>
+    <string name="toast_enable_capture_from_app">Activa la detección desde la app principal</string>
 
     <!-- Servicios -->
     <string name="overlay_channel_name">Overlay de control</string>

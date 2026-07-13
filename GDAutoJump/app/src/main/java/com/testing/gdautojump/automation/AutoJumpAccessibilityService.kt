@@ -7,12 +7,12 @@ import android.util.Log
 import android.view.accessibility.AccessibilityEvent
 
 /**
- * Servicio de accesibilidad que actúa como "canal de gestos".
+ * Servicio de accesibilidad: canal de gestos Y anfitrión del motor.
  *
- * No inspecciona el contenido de otras aplicaciones
- * (canRetrieveWindowContent="false" en la configuración XML); su única
- * función es exponer [dispatchTap] para que el motor de automatización
- * pueda inyectar pulsaciones sobre la zona de juego.
+ * - No inspecciona contenido de otras apps (canRetrieveWindowContent="false").
+ * - Aloja la instancia de [AutoJumpEngine] y la arranca/detiene según
+ *   [AutoJumpConfig.enabled], de modo que el auto-jump funciona con solo
+ *   activar el interruptor en la MainActivity (el overlay es opcional).
  */
 class AutoJumpAccessibilityService : AccessibilityService() {
 
@@ -27,15 +27,32 @@ class AutoJumpAccessibilityService : AccessibilityService() {
         val isEnabled: Boolean get() = instance != null
     }
 
+    private var engine: AutoJumpEngine? = null
+    private val configListener: () -> Unit = { syncEngineWithConfig() }
+
     override fun onServiceConnected() {
         super.onServiceConnected()
         instance = this
+        TapController.init(this)
+        AutoJumpConfig.init(this)
+        engine = AutoJumpEngine()
+        AutoJumpConfig.addListener(configListener)
+        syncEngineWithConfig()
         Log.i(TAG, "Servicio de accesibilidad conectado")
     }
 
     override fun onDestroy() {
+        AutoJumpConfig.removeListener(configListener)
+        engine?.stop()
+        engine = null
         instance = null
         super.onDestroy()
+    }
+
+    /** Arranca o detiene el motor según el interruptor global. */
+    private fun syncEngineWithConfig() {
+        val e = engine ?: return
+        if (AutoJumpConfig.enabled) e.start() else e.stop()
     }
 
     override fun onInterrupt() { /* Sin feedback que interrumpir */ }
